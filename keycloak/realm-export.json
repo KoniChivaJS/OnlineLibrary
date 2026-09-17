@@ -34,6 +34,9 @@
       "webOrigins": [
         "http://localhost:8080"
       ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8080/*"
+      },
       "defaultClientScopes": [
         "openid",
         "profile",

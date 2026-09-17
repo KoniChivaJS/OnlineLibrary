@@ -12,8 +12,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 
 @Configuration
 @EnableMethodSecurity
@@ -37,7 +40,8 @@ public class SecurityConfig {
 
     @Bean
     @org.springframework.core.annotation.Order(2)
-    public SecurityFilterChain uiFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain uiFilterChain(HttpSecurity http,
+            ClientRegistrationRepository clientRegistrationRepository) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/css/**", "/js/**", "/webjars/**",
@@ -54,9 +58,24 @@ public class SecurityConfig {
                         .userInfoEndpoint(userInfo -> userInfo
                                 .userAuthoritiesMapper(oidcAuthoritiesMapper())))
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/")
+                        // RP-Initiated Logout: also ends the Keycloak SSO session,
+                        // not just the local application session.
+                        .logoutSuccessHandler(oidcLogoutSuccessHandler(clientRegistrationRepository))
                         .permitAll());
         return http.build();
+    }
+
+    /**
+     * After a local logout, redirects the browser to Keycloak's end-session
+     * endpoint (with the id_token_hint) so the Keycloak SSO cookie is cleared
+     * too. Without this, clicking "Log in" again silently re-authenticates the
+     * same user because Keycloak still has a live session.
+     */
+    private LogoutSuccessHandler oidcLogoutSuccessHandler(ClientRegistrationRepository repository) {
+        OidcClientInitiatedLogoutSuccessHandler handler =
+                new OidcClientInitiatedLogoutSuccessHandler(repository);
+        handler.setPostLogoutRedirectUri("{baseUrl}"); // back to the app home page
+        return handler;
     }
 
     private GrantedAuthoritiesMapper oidcAuthoritiesMapper() {
