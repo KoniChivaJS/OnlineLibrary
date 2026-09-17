@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categories')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div class="page-head">
+        <h1>Categories</h1>
+        <a th:if="${isAdmin}" class="btn primary" th:href="@{/categories/new}">+ New category</a>
+    </div>
+
+    <table class="table">
+        <thead>
+        <tr><th>ID</th><th>Name</th><th th:if="${isAdmin}">Actions</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="category : ${categories}">
+            <td th:text="${category.id()}">1</td>
+            <td th:text="${category.name()}">Name</td>
+            <td th:if="${isAdmin}" class="actions">
+                <a class="btn small" th:href="@{/categories/{id}/edit(id=${category.id()})}">Edit</a>
+                <form th:action="@{/categories/{id}/delete(id=${category.id()})}" method="post" class="inline"
+                      onsubmit="return confirm('Delete this category?');">
+                    <button class="btn small danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${categories.isEmpty()}">
+            <td colspan="3" class="empty">No categories yet.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

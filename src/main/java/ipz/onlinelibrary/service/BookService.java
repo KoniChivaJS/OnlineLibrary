@@ -1,0 +1,89 @@
+package ipz.onlinelibrary.service;
+
+import ipz.onlinelibrary.dto.BookDto;
+import ipz.onlinelibrary.dto.BookRequest;
+import ipz.onlinelibrary.entity.Author;
+import ipz.onlinelibrary.entity.Book;
+import ipz.onlinelibrary.entity.Category;
+import ipz.onlinelibrary.exception.ResourceNotFoundException;
+import ipz.onlinelibrary.mapper.BookMapper;
+import ipz.onlinelibrary.repository.AuthorRepository;
+import ipz.onlinelibrary.repository.BookRepository;
+import ipz.onlinelibrary.repository.CategoryRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class BookService {
+
+    private final BookRepository bookRepository;
+    private final AuthorRepository authorRepository;
+    private final CategoryRepository categoryRepository;
+    private final BookMapper mapper;
+
+    public BookService(BookRepository bookRepository,
+                       AuthorRepository authorRepository,
+                       CategoryRepository categoryRepository,
+                       BookMapper mapper) {
+        this.bookRepository = bookRepository;
+        this.authorRepository = authorRepository;
+        this.categoryRepository = categoryRepository;
+        this.mapper = mapper;
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookDto> findAll() {
+        return mapper.toDtoList(bookRepository.findAll());
+    }
+
+    @Transactional(readOnly = true)
+    public BookDto findById(Long id) {
+        return mapper.toDto(getEntity(id));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public BookDto create(BookRequest request) {
+        Book book = mapper.toEntity(request);
+        book.setAuthor(resolveAuthor(request.authorId()));
+        book.setCategory(resolveCategory(request.categoryId()));
+        return mapper.toDto(bookRepository.save(book));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public BookDto update(Long id, BookRequest request) {
+        Book book = getEntity(id);
+        mapper.update(request, book);
+        book.setAuthor(resolveAuthor(request.authorId()));
+        book.setCategory(resolveCategory(request.categoryId()));
+        return mapper.toDto(bookRepository.save(book));
+    }
+
+    public void delete(Long id) {
+        if (!bookRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Book", id);
+        }
+        bookRepository.deleteById(id);
+    }
+
+    private Book getEntity(Long id) {
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
+    }
+
+    private Author resolveAuthor(Long authorId) {
+        return authorRepository.findById(authorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Author", authorId));
+    }
+
+    private Category resolveCategory(Long categoryId) {
+        if (categoryId == null) {
+            return null;
+        }
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Category", categoryId));
+    }
+}

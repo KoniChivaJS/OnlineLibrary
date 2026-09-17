@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Books')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <div class="page-head">
+        <h1>Books</h1>
+        <a th:if="${isAdmin}" class="btn primary" th:href="@{/books/new}">+ New book</a>
+    </div>
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th>ID</th><th>Title</th><th>Author</th><th>Category</th>
+            <th>Year</th><th>ISBN</th><th th:if="${isAdmin}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="book : ${books}">
+            <td th:text="${book.id()}">1</td>
+            <td th:text="${book.title()}">Title</td>
+            <td th:text="${book.authorName()}">Author</td>
+            <td th:text="${book.categoryName()}">Category</td>
+            <td th:text="${book.publicationYear()}">Year</td>
+            <td th:text="${book.isbn()}">ISBN</td>
+            <td th:if="${isAdmin}" class="actions">
+                <a class="btn small" th:href="@{/books/{id}/edit(id=${book.id()})}">Edit</a>
+                <form th:action="@{/books/{id}/delete(id=${book.id()})}" method="post" class="inline"
+                      onsubmit="return confirm('Delete this book?');">
+                    <button class="btn small danger" type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${books.isEmpty()}">
+            <td colspan="7" class="empty">No books yet.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

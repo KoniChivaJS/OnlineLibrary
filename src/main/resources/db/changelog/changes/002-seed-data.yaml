@@ -1,0 +1,87 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-seed-authors
+      author: onlinelibrary
+      changes:
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: "George Orwell"
+              - column:
+                  name: bio
+                  value: "English novelist and essayist, author of 1984 and Animal Farm."
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: "J.R.R. Tolkien"
+              - column:
+                  name: bio
+                  value: "English writer, author of The Hobbit and The Lord of the Rings."
+
+  - changeSet:
+      id: 005-seed-categories
+      author: onlinelibrary
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: "Fiction"
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: name
+                  value: "Fantasy"
+
+  - changeSet:
+      id: 006-seed-books
+      author: onlinelibrary
+      changes:
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "1984"
+              - column:
+                  name: isbn
+                  value: "9780451524935"
+              - column:
+                  name: publication_year
+                  valueNumeric: 1949
+              - column:
+                  name: description
+                  value: "A dystopian social science fiction novel."
+              - column:
+                  name: author_id
+                  valueComputed: "(SELECT id FROM authors WHERE name = 'George Orwell')"
+              - column:
+                  name: category_id
+                  valueComputed: "(SELECT id FROM categories WHERE name = 'Fiction')"
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "The Hobbit"
+              - column:
+                  name: isbn
+                  value: "9780547928227"
+              - column:
+                  name: publication_year
+                  valueNumeric: 1937
+              - column:
+                  name: description
+                  value: "A fantasy novel and children's book."
+              - column:
+                  name: author_id
+                  valueComputed: "(SELECT id FROM authors WHERE name = 'J.R.R. Tolkien')"
+              - column:
+                  name: category_id
+                  valueComputed: "(SELECT id FROM categories WHERE name = 'Fantasy')"

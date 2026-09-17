@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Author form')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <h1 th:text="${author.id == null} ? 'New author' : 'Edit author'">Author</h1>
+
+    <form th:action="${author.id == null} ? @{/authors} : @{/authors/{id}(id=${author.id})}"
+          th:object="${author}" method="post" class="form">
+        <div class="field">
+            <label>Name</label>
+            <input type="text" th:field="*{name}"/>
+            <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+        <div class="field">
+            <label>Bio</label>
+            <textarea rows="4" th:field="*{bio}"></textarea>
+        </div>
+        <div class="actions">
+            <button class="btn primary" type="submit">Save</button>
+            <a class="btn ghost" th:href="@{/authors}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

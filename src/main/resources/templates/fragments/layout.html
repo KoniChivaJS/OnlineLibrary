@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title}">Online Library</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<header th:fragment="nav" class="topbar">
+    <nav class="nav">
+        <a class="brand" th:href="@{/}">📚 Online Library</a>
+        <div class="links">
+            <a th:href="@{/books}">Books</a>
+            <a th:href="@{/authors}">Authors</a>
+            <a th:href="@{/categories}">Categories</a>
+            <a th:if="${isAdmin}" th:href="@{/admin}">Admin</a>
+        </div>
+        <div class="user">
+            <span th:if="${currentUser != null}" class="whoami">
+                <span th:text="${currentUser}">user</span>
+                <span class="badge" th:if="${isAdmin}">ADMIN</span>
+                <span class="badge muted" th:unless="${isAdmin}">USER</span>
+            </span>
+            <a th:if="${currentUser == null}" class="btn" th:href="@{/oauth2/authorization/keycloak}">Log in</a>
+            <form th:if="${currentUser != null}" th:action="@{/logout}" method="post" class="inline">
+                <button class="btn ghost" type="submit">Log out</button>
+            </form>
+        </div>
+    </nav>
+</header>
+</body>
+</html>

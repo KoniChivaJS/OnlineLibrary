@@ -1,0 +1,24 @@
+# Keycloak identity provider for the OnlineLibrary lab.
+# Runs in dev mode and imports the pre-configured realm on startup, so the
+# realm, client, roles and test users are ready without any manual clicking.
+#
+#   docker compose up -d        # start Keycloak on http://localhost:8081
+#   docker compose down         # stop it
+#
+# Admin console: http://localhost:8081  (admin / admin)
+# The application's PostgreSQL is expected to already run separately on :5432.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: online-library-keycloak
+    command:
+      - start-dev
+      - --import-realm
+      - --http-port=8081
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro

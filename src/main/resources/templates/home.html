@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Online Library')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <section class="hero">
+        <h1>Online Library</h1>
+        <p class="lead">A demo CRUD application secured with Spring Security —
+            OIDC login for the UI and JWT bearer tokens for the API.</p>
+
+        <div th:if="${currentUser == null}">
+            <p>You are not logged in.</p>
+            <a class="btn primary" th:href="@{/oauth2/authorization/keycloak}">Log in with Keycloak</a>
+        </div>
+
+        <div th:if="${currentUser != null}">
+            <p>Welcome, <strong th:text="${currentUser}">user</strong>!</p>
+            <div class="cards">
+                <a class="card" th:href="@{/books}"><h3>Books</h3><p>Browse and manage books</p></a>
+                <a class="card" th:href="@{/authors}"><h3>Authors</h3><p>Browse and manage authors</p></a>
+                <a class="card" th:href="@{/categories}"><h3>Categories</h3><p>Browse and manage categories</p></a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

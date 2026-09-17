@@ -1,0 +1,147 @@
+### Online Library — REST API request collection
+### Works with the IntelliJ IDEA HTTP client and the VS Code "REST Client" extension.
+###
+### Prerequisites:
+###   1. Keycloak running:   docker compose up -d
+###   2. PostgreSQL running on :5432
+###   3. Application running:  ./mvnw spring-boot:run
+###
+### Run the token requests first; they store the tokens as global variables
+### that the following requests reuse via the Authorization header.
+
+@host = http://localhost:8080
+@keycloak = http://localhost:8081
+@realm = online-library
+@clientId = online-library-app
+@clientSecret = online-library-secret
+
+### 1. Obtain an ADMIN JWT (username: admin / password: admin)  --> Acceptance Criteria 5
+# @name adminToken
+POST {{keycloak}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username=admin&password=admin
+
+> {%
+    client.global.set("admin_token", response.body.access_token);
+%}
+
+### 2. Obtain a USER JWT (username: user / password: user)
+# @name userToken
+POST {{keycloak}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username=user&password=user
+
+> {%
+    client.global.set("user_token", response.body.access_token);
+%}
+
+############################################################
+# BOOKS
+############################################################
+
+### 3. List books as ADMIN (200)  --> Acceptance Criteria 5 (JWT accepted, no UI/session)
+GET {{host}}/api/books
+Authorization: Bearer {{admin_token}}
+
+### 4. List books WITHOUT a token (401 Unauthorized)
+GET {{host}}/api/books
+
+### 5. List books as USER (200 — reading is allowed for any authenticated user)
+GET {{host}}/api/books
+Authorization: Bearer {{user_token}}
+
+### 6. Create a book as ADMIN (201 Created)
+POST {{host}}/api/books
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "title": "Animal Farm",
+  "isbn": "9780451526342",
+  "publicationYear": 1945,
+  "description": "A satirical allegorical novella.",
+  "authorId": 1,
+  "categoryId": 1
+}
+
+### 7. Create a book as USER (403 Forbidden)  --> Acceptance Criteria 7 (@PreAuthorize blocks the method)
+POST {{host}}/api/books
+Authorization: Bearer {{user_token}}
+Content-Type: application/json
+
+{
+  "title": "Should be rejected",
+  "authorId": 1
+}
+
+### 8. Update a book as ADMIN (200)  — change the id in the URL to an existing one
+PUT {{host}}/api/books/1
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "title": "1984 (Updated Edition)",
+  "isbn": "9780451524935",
+  "publicationYear": 1949,
+  "description": "Updated description.",
+  "authorId": 1,
+  "categoryId": 1
+}
+
+### 9. Delete a book as USER (403 Forbidden)  --> Acceptance Criteria 6 (SecurityFilterChain rule: DELETE requires ADMIN)
+DELETE {{host}}/api/books/2
+Authorization: Bearer {{user_token}}
+
+### 10. Delete a book as ADMIN (204 No Content)  — change the id to a deletable one
+DELETE {{host}}/api/books/3
+Authorization: Bearer {{admin_token}}
+
+############################################################
+# AUTHORS
+############################################################
+
+### 11. List authors as USER (200)
+GET {{host}}/api/authors
+Authorization: Bearer {{user_token}}
+
+### 12. Create an author as ADMIN (201)
+POST {{host}}/api/authors
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "name": "Aldous Huxley",
+  "bio": "English writer, author of Brave New World."
+}
+
+### 13. Create an author as USER (403 — @PreAuthorize)
+POST {{host}}/api/authors
+Authorization: Bearer {{user_token}}
+Content-Type: application/json
+
+{
+  "name": "Rejected Author"
+}
+
+############################################################
+# CATEGORIES
+############################################################
+
+### 14. List categories as ADMIN (200)
+GET {{host}}/api/categories
+Authorization: Bearer {{admin_token}}
+
+### 15. Create a category as ADMIN (201)
+POST {{host}}/api/categories
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "name": "Science Fiction"
+}
+
+### 16. Delete a category as USER (403 — SecurityFilterChain)
+DELETE {{host}}/api/categories/2
+Authorization: Bearer {{user_token}}

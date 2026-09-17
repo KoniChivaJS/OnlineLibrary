@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container">
+    <h1>Admin area</h1>
+    <p>This page is protected at the <code>SecurityFilterChain</code> level
+        (<code>/admin/**</code> requires role <strong>ADMIN</strong>).</p>
+    <p>If you can see this, your session carries the ADMIN role.</p>
+</main>
+</body>
+</html>
