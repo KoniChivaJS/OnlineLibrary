@@ -112,6 +112,80 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+
+            <!-- Code coverage. Boilerplate / framework glue that is not unit
+                 business logic is excluded so the ratio reflects the code that
+                 actually carries logic (the services + security helpers). -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.13</version>
+                <configuration>
+                    <!-- Report/check excludes: boilerplate and framework glue that
+                         is not unit-testable business logic. -->
+                    <excludes>
+                        <exclude>**/OnlineLibraryApplication.*</exclude>
+                        <exclude>**/entity/**</exclude>
+                        <exclude>**/dto/**</exclude>
+                        <exclude>**/web/**</exclude>
+                        <exclude>**/controller/**</exclude>
+                        <exclude>**/mapper/*MapperImpl.*</exclude>
+                        <exclude>**/security/SecurityConfig.*</exclude>
+                        <exclude>**/exception/**</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                        <configuration>
+                            <!-- Instrument only our own classes (compiled to
+                                 Java 17 / major 61). Mockito & ByteBuddy generate
+                                 helper classes at the running JVM level (Java 26 =
+                                 major 70) which the agent cannot read; the include
+                                 filter skips those, and the excludes drop the mock
+                                 proxies Mockito creates inside our own package. -->
+                            <includes>
+                                <include>ipz.onlinelibrary.*</include>
+                            </includes>
+                            <excludes>
+                                <exclude>*$MockitoMock$*</exclude>
+                                <exclude>*$auxiliary$*</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>check-coverage</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.60</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 
