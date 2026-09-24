@@ -123,16 +123,6 @@
                 <configuration>
                     <!-- Report/check excludes: boilerplate and framework glue that
                          is not unit-testable business logic. -->
-                    <excludes>
-                        <exclude>**/OnlineLibraryApplication.*</exclude>
-                        <exclude>**/entity/**</exclude>
-                        <exclude>**/dto/**</exclude>
-                        <exclude>**/web/**</exclude>
-                        <exclude>**/controller/**</exclude>
-                        <exclude>**/mapper/*MapperImpl.*</exclude>
-                        <exclude>**/security/SecurityConfig.*</exclude>
-                        <exclude>**/exception/**</exclude>
-                    </excludes>
                 </configuration>
                 <executions>
                     <execution>
