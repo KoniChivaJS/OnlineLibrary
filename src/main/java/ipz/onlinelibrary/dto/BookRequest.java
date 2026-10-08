@@ -1,9 +1,11 @@
 package ipz.onlinelibrary.dto;
 
+import ipz.onlinelibrary.annotation.PublicationYearNotFuture;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+@PublicationYearNotFuture
 public record BookRequest(
         @NotBlank(message = "Title is required")
         @Size(max = 255)

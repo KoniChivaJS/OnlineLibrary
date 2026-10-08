@@ -10,14 +10,17 @@ import ipz.onlinelibrary.mapper.BookMapper;
 import ipz.onlinelibrary.repository.AuthorRepository;
 import ipz.onlinelibrary.repository.BookRepository;
 import ipz.onlinelibrary.repository.CategoryRepository;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
 @Service
 @Transactional
+@Validated
 public class BookService {
 
     private final BookRepository bookRepository;
@@ -46,7 +49,7 @@ public class BookService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public BookDto create(BookRequest request) {
+    public BookDto create(@Valid BookRequest request) {
         Book book = mapper.toEntity(request);
         book.setAuthor(resolveAuthor(request.authorId()));
         book.setCategory(resolveCategory(request.categoryId()));
@@ -54,7 +57,7 @@ public class BookService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    public BookDto update(Long id, BookRequest request) {
+    public BookDto update(Long id, @Valid BookRequest request) {
         Book book = getEntity(id);
         mapper.update(request, book);
         book.setAuthor(resolveAuthor(request.authorId()));
