@@ -1,5 +1,6 @@
 package ipz.onlinelibrary.web;
 
+import ipz.onlinelibrary.exception.RateLimitExceededException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -11,9 +12,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import java.util.stream.Collectors;
 
 /**
- * Turns service-level validation failures raised from the Thymeleaf UI into a
- * 400 error page that names the broken rule, instead of a bare 500. Scoped to
- * the UI controllers' package so the REST API keeps its JSON handler.
+ * Turns service-level failures raised from the Thymeleaf UI (validation: 400,
+ * rate limit: 429) into an error page that names the reason, instead of a bare
+ * 500. Scoped to the UI controllers' package so the REST API keeps its JSON
+ * handler.
  */
 @ControllerAdvice(basePackages = "ipz.onlinelibrary.web")
 public class WebExceptionHandler {
@@ -32,8 +34,18 @@ public class WebExceptionHandler {
                 .sorted()
                 .collect(Collectors.joining("; "));
 
-        model.addAttribute("status", HttpStatus.BAD_REQUEST.value());
-        model.addAttribute("error", HttpStatus.BAD_REQUEST.getReasonPhrase());
+        return errorView(model, HttpStatus.BAD_REQUEST, message);
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
+    public String handleRateLimit(RateLimitExceededException ex, Model model) {
+        return errorView(model, HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
+    private String errorView(Model model, HttpStatus status, String message) {
+        model.addAttribute("status", status.value());
+        model.addAttribute("error", status.getReasonPhrase());
         model.addAttribute("message", message);
         // @ModelAttribute methods do not run for exception handlers; add the
         // nav attributes explicitly so the header still shows the logged-in user.

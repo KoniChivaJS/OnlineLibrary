@@ -1,5 +1,7 @@
 package ipz.onlinelibrary.service;
 
+import ipz.onlinelibrary.aop.Audited;
+import ipz.onlinelibrary.aop.SlowOperationWarning;
 import ipz.onlinelibrary.dto.CategoryDto;
 import ipz.onlinelibrary.dto.CategoryRequest;
 import ipz.onlinelibrary.entity.Category;
@@ -24,6 +26,7 @@ public class CategoryService {
         this.mapper = mapper;
     }
 
+    @SlowOperationWarning(thresholdMs = 200)
     @Transactional(readOnly = true)
     public List<CategoryDto> findAll() {
         return mapper.toDtoList(repository.findAll());
@@ -34,12 +37,14 @@ public class CategoryService {
         return mapper.toDto(getEntity(id));
     }
 
+    @Audited(action = "CATEGORY_CREATE")
     @PreAuthorize("hasRole('ADMIN')")
     public CategoryDto create(CategoryRequest request) {
         Category category = mapper.toEntity(request);
         return mapper.toDto(repository.save(category));
     }
 
+    @Audited(action = "CATEGORY_UPDATE")
     @PreAuthorize("hasRole('ADMIN')")
     public CategoryDto update(Long id, CategoryRequest request) {
         Category category = getEntity(id);
@@ -47,6 +52,7 @@ public class CategoryService {
         return mapper.toDto(repository.save(category));
     }
 
+    @Audited(action = "CATEGORY_DELETE")
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Category", id);

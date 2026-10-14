@@ -47,3 +47,5 @@ server:
 logging:
   level:
     org.springframework.security: INFO
+    # Lab 4: show SlowOperationAspect timings (WARN for slow calls is always shown)
+    ipz.onlinelibrary.aop: DEBUG
