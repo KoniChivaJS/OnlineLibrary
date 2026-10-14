@@ -145,3 +145,31 @@ Content-Type: application/json
 ### 16. Delete a category as USER (403 — SecurityFilterChain)
 DELETE {{host}}/api/categories/2
 Authorization: Bearer {{user_token}}
+
+############################################################
+# LAB 4 — AOP
+############################################################
+
+### 17. Self-invocation demo: call through the proxy  --> "audited": true, AUDIT line in app log
+GET {{host}}/api/aop-demo/proxied?note=via-proxy
+Authorization: Bearer {{admin_token}}
+
+### 18. Self-invocation demo: same @Audited method via this.ping()  --> "audited": false, no AUDIT line, no error
+GET {{host}}/api/aop-demo/self?note=via-this
+Authorization: Bearer {{admin_token}}
+
+### 19. @RateLimited(maxCalls = 5, windowSeconds = 60) on BookService.create
+###     Run 6 times within a minute: calls 1-5 -> 201, call 6 -> 429 Too Many Requests
+POST {{host}}/api/books
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "title": "Rate limit demo",
+  "publicationYear": 2000,
+  "authorId": 1
+}
+
+### 20. @SlowOperationWarning on BookService.findAll  --> app log: "BookService.findAll() took N ms (threshold 200 ms)"
+GET {{host}}/api/books
+Authorization: Bearer {{admin_token}}

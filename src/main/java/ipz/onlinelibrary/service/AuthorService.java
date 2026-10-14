@@ -1,5 +1,7 @@
 package ipz.onlinelibrary.service;
 
+import ipz.onlinelibrary.aop.Audited;
+import ipz.onlinelibrary.aop.SlowOperationWarning;
 import ipz.onlinelibrary.dto.AuthorDto;
 import ipz.onlinelibrary.dto.AuthorRequest;
 import ipz.onlinelibrary.entity.Author;
@@ -24,6 +26,7 @@ public class AuthorService {
         this.mapper = mapper;
     }
 
+    @SlowOperationWarning(thresholdMs = 200)
     @Transactional(readOnly = true)
     public List<AuthorDto> findAll() {
         return mapper.toDtoList(repository.findAll());
@@ -34,12 +37,14 @@ public class AuthorService {
         return mapper.toDto(getEntity(id));
     }
 
+    @Audited(action = "AUTHOR_CREATE")
     @PreAuthorize("hasRole('ADMIN')")
     public AuthorDto create(AuthorRequest request) {
         Author author = mapper.toEntity(request);
         return mapper.toDto(repository.save(author));
     }
 
+    @Audited(action = "AUTHOR_UPDATE")
     @PreAuthorize("hasRole('ADMIN')")
     public AuthorDto update(Long id, AuthorRequest request) {
         Author author = getEntity(id);
@@ -47,6 +52,7 @@ public class AuthorService {
         return mapper.toDto(repository.save(author));
     }
 
+    @Audited(action = "AUTHOR_DELETE")
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Author", id);

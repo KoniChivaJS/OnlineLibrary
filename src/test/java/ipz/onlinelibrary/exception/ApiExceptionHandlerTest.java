@@ -63,4 +63,15 @@ class ApiExceptionHandlerTest {
 
         assertThat(ex.getMessage()).isEqualTo("custom message");
     }
+
+    @Test
+    void handleRateLimit_returns429WithMessage() {
+        RateLimitExceededException ex = new RateLimitExceededException("Rate limit exceeded for BookService.create(..)");
+
+        ResponseEntity<Map<String, Object>> response = handler.handleRateLimit(ex);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(response.getBody()).containsEntry("status", 429)
+                .containsEntry("message", "Rate limit exceeded for BookService.create(..)");
+    }
 }

@@ -1,5 +1,8 @@
 package ipz.onlinelibrary.service;
 
+import ipz.onlinelibrary.aop.Audited;
+import ipz.onlinelibrary.aop.RateLimited;
+import ipz.onlinelibrary.aop.SlowOperationWarning;
 import ipz.onlinelibrary.dto.BookDto;
 import ipz.onlinelibrary.dto.BookRequest;
 import ipz.onlinelibrary.entity.Author;
@@ -38,16 +41,22 @@ public class BookService {
         this.mapper = mapper;
     }
 
+    @SlowOperationWarning(thresholdMs = 200)
+    @RateLimited(maxCalls = 5, windowSeconds = 60)
+    @Audited(action = "BOOKS_FETCHED")
     @Transactional(readOnly = true)
     public List<BookDto> findAll() {
         return mapper.toDtoList(bookRepository.findAll());
     }
 
+    @SlowOperationWarning(thresholdMs = 200)
     @Transactional(readOnly = true)
     public BookDto findById(Long id) {
         return mapper.toDto(getEntity(id));
     }
 
+    @Audited(action = "BOOK_CREATE")
+    @RateLimited(maxCalls = 5, windowSeconds = 60)
     @PreAuthorize("hasRole('ADMIN')")
     public BookDto create(@Valid BookRequest request) {
         Book book = mapper.toEntity(request);
@@ -56,6 +65,7 @@ public class BookService {
         return mapper.toDto(bookRepository.save(book));
     }
 
+    @Audited(action = "BOOK_UPDATE")
     @PreAuthorize("hasRole('ADMIN')")
     public BookDto update(Long id, @Valid BookRequest request) {
         Book book = getEntity(id);
@@ -65,6 +75,7 @@ public class BookService {
         return mapper.toDto(bookRepository.save(book));
     }
 
+    @Audited(action = "BOOK_DELETE")
     public void delete(Long id) {
         if (!bookRepository.existsById(id)) {
             throw new ResourceNotFoundException("Book", id);
