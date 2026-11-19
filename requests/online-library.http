@@ -173,3 +173,29 @@ Content-Type: application/json
 ### 20. @SlowOperationWarning on BookService.findAll  --> app log: "BookService.findAll() took N ms (threshold 200 ms)"
 GET {{host}}/api/books
 Authorization: Bearer {{admin_token}}
+
+############################################################
+# LAB 5 — ASYNC
+############################################################
+
+### 21. Book insights: rating + offer fetched in parallel on library-async-* threads
+###     "elapsedMs" ~1000 (not ~2000): both 1 s lookups ran at the same time
+GET {{host}}/api/books/1/insights
+Authorization: Bearer {{admin_token}}
+
+### 22. Book without ISBN: lookups fail, request still 200 with "unavailable" reasons
+###     (change the id to a book that has no ISBN)
+GET {{host}}/api/books/4/insights
+Authorization: Bearer {{admin_token}}
+
+### 23. Fire-and-forget: returns 201 at once; ~1 s later app log shows
+###     "Email sent to subscribers@online-library.local ... [thread library-async-N]"
+POST {{host}}/api/books
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "title": "Async demo",
+  "publicationYear": 2001,
+  "authorId": 1
+}

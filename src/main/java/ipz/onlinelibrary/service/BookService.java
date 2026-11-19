@@ -10,10 +10,12 @@ import ipz.onlinelibrary.entity.Book;
 import ipz.onlinelibrary.entity.Category;
 import ipz.onlinelibrary.exception.ResourceNotFoundException;
 import ipz.onlinelibrary.mapper.BookMapper;
+import ipz.onlinelibrary.notification.BookCreatedEvent;
 import ipz.onlinelibrary.repository.AuthorRepository;
 import ipz.onlinelibrary.repository.BookRepository;
 import ipz.onlinelibrary.repository.CategoryRepository;
 import jakarta.validation.Valid;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,15 +32,18 @@ public class BookService {
     private final AuthorRepository authorRepository;
     private final CategoryRepository categoryRepository;
     private final BookMapper mapper;
+    private final ApplicationEventPublisher events;
 
     public BookService(BookRepository bookRepository,
                        AuthorRepository authorRepository,
                        CategoryRepository categoryRepository,
-                       BookMapper mapper) {
+                       BookMapper mapper,
+                       ApplicationEventPublisher events) {
         this.bookRepository = bookRepository;
         this.authorRepository = authorRepository;
         this.categoryRepository = categoryRepository;
         this.mapper = mapper;
+        this.events = events;
     }
 
     @SlowOperationWarning(thresholdMs = 200)
@@ -62,7 +67,10 @@ public class BookService {
         Book book = mapper.toEntity(request);
         book.setAuthor(resolveAuthor(request.authorId()));
         book.setCategory(resolveCategory(request.categoryId()));
-        return mapper.toDto(bookRepository.save(book));
+        BookDto created = mapper.toDto(bookRepository.save(book));
+        // Subscribers' email is sent asynchronously after commit (BookCreatedListener)
+        events.publishEvent(new BookCreatedEvent(created));
+        return created;
     }
 
     @Audited(action = "BOOK_UPDATE")

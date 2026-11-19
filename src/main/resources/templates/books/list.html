@@ -13,7 +13,7 @@
         <thead>
         <tr>
             <th>ID</th><th>Title</th><th>Author</th><th>Category</th>
-            <th>Year</th><th>ISBN</th><th th:if="${isAdmin}">Actions</th>
+            <th>Year</th><th>ISBN</th><th></th><th th:if="${isAdmin}">Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -24,6 +24,7 @@
             <td th:text="${book.categoryName()}">Category</td>
             <td th:text="${book.publicationYear()}">Year</td>
             <td th:text="${book.isbn()}">ISBN</td>
+            <td><a class="btn small" th:href="@{/books/{id}/insights(id=${book.id()})}">Insights</a></td>
             <td th:if="${isAdmin}" class="actions">
                 <a class="btn small" th:href="@{/books/{id}/edit(id=${book.id()})}">Edit</a>
                 <form th:action="@{/books/{id}/delete(id=${book.id()})}" method="post" class="inline"
@@ -33,7 +34,7 @@
             </td>
         </tr>
         <tr th:if="${books.isEmpty()}">
-            <td colspan="7" class="empty">No books yet.</td>
+            <td colspan="8" class="empty">No books yet.</td>
         </tr>
         </tbody>
     </table>

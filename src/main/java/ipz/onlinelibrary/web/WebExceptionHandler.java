@@ -1,6 +1,7 @@
 package ipz.onlinelibrary.web;
 
 import ipz.onlinelibrary.exception.RateLimitExceededException;
+import ipz.onlinelibrary.exception.ServiceBusyException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -41,6 +42,12 @@ public class WebExceptionHandler {
     @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
     public String handleRateLimit(RateLimitExceededException ex, Model model) {
         return errorView(model, HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
+    @ExceptionHandler(ServiceBusyException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public String handleBusy(ServiceBusyException ex, Model model) {
+        return errorView(model, HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
     }
 
     private String errorView(Model model, HttpStatus status, String message) {
