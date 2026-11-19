@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book insights')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main class="container" th:with="book=${insights.book()}, rating=${insights.rating()}, offer=${insights.offer()}">
+    <div class="page-head">
+        <h1 th:text="${book.title()}">Title</h1>
+        <a class="btn ghost" th:href="@{/books}">Back to books</a>
+    </div>
+    <p class="lead">
+        <span th:text="${book.authorName()}">Author</span>
+        <span th:if="${book.publicationYear() != null}" th:text="' · ' + ${book.publicationYear()}"></span>
+        <span th:if="${book.isbn() != null}" th:text="' · ISBN ' + ${book.isbn()}"></span>
+    </p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Reader rating</h3>
+            <p th:if="${rating != null}"
+               th:text="${#numbers.formatDecimal(rating.averageRating(), 1, 1)} + ' / 5 (' + ${rating.ratingsCount()} + ' ratings)'">4.2 / 5</p>
+            <p th:if="${rating == null}" class="error">Unavailable</p>
+        </div>
+        <div class="card">
+            <h3>Partner bookstore</h3>
+            <p th:if="${offer != null}"
+               th:text="${offer.priceUah()} + ' UAH · ' + (${offer.inStock()} ? 'in stock' : 'out of stock')">320.00 UAH</p>
+            <p th:if="${offer == null}" class="error">Unavailable</p>
+        </div>
+    </div>
+
+    <ul th:if="${!insights.unavailable().isEmpty()}">
+        <li class="error" th:each="reason : ${insights.unavailable()}" th:text="${reason}">reason</li>
+    </ul>
+
+    <p class="lead">
+        Loaded in <strong th:text="${insights.elapsedMs()} + ' ms'">1000 ms</strong>:
+        both external lookups (~1 s each) ran in parallel on the async executor.
+    </p>
+</main>
+</body>
+</html>

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.framework.ProxyFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.validation.beanvalidation.MethodValidationInterceptor;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -37,7 +38,8 @@ class BookServiceValidationTest {
         factory = Validation.buildDefaultValidatorFactory();
         bookRepository = mock(BookRepository.class);
         BookService target = new BookService(bookRepository, mock(AuthorRepository.class),
-                mock(CategoryRepository.class), mock(BookMapper.class));
+                mock(CategoryRepository.class), mock(BookMapper.class),
+                mock(ApplicationEventPublisher.class));
 
         ProxyFactory proxyFactory = new ProxyFactory(target);
         proxyFactory.setProxyTargetClass(true);

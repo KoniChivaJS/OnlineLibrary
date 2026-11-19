@@ -41,6 +41,16 @@ spring:
         jwt:
           issuer-uri: http://localhost:8081/realms/online-library
 
+# Lab 5: bounded executor for every @Async method (see AsyncConfig)
+library:
+  async:
+    core-pool-size: 2
+    max-pool-size: 4
+    queue-capacity: 10
+    thread-name-prefix: library-async-
+    await-timeout: 3s
+    simulated-latency: 1s
+
 server:
   port: 8080
 

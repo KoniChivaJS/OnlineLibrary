@@ -74,4 +74,15 @@ class ApiExceptionHandlerTest {
         assertThat(response.getBody()).containsEntry("status", 429)
                 .containsEntry("message", "Rate limit exceeded for BookService.create(..)");
     }
+
+    @Test
+    void handleBusy_returns503WithTryLaterMessage() {
+        ServiceBusyException ex = new ServiceBusyException("Try again in a few seconds.", null);
+
+        ResponseEntity<Map<String, Object>> response = handler.handleBusy(ex);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(response.getBody()).containsEntry("status", 503)
+                .containsEntry("message", "Try again in a few seconds.");
+    }
 }

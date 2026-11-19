@@ -7,6 +7,7 @@ import ipz.onlinelibrary.entity.Book;
 import ipz.onlinelibrary.entity.Category;
 import ipz.onlinelibrary.exception.ResourceNotFoundException;
 import ipz.onlinelibrary.mapper.BookMapper;
+import ipz.onlinelibrary.notification.BookCreatedEvent;
 import ipz.onlinelibrary.repository.AuthorRepository;
 import ipz.onlinelibrary.repository.BookRepository;
 import ipz.onlinelibrary.repository.CategoryRepository;
@@ -16,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Optional;
@@ -48,6 +50,9 @@ class BookServiceTest {
 
     @Mock
     private BookMapper mapper;
+
+    @Mock
+    private ApplicationEventPublisher events;
 
     @InjectMocks
     private BookService service;
@@ -117,6 +122,7 @@ class BookServiceTest {
         verify(bookRepository).save(captor.capture());
         assertThat(captor.getValue().getAuthor()).isSameAs(author);
         assertThat(captor.getValue().getCategory()).isSameAs(category);
+        verify(events).publishEvent(new BookCreatedEvent(dto)); // triggers the async announcement
     }
 
     @Test
@@ -151,6 +157,7 @@ class BookServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Author");
         verify(bookRepository, never()).save(any());
+        verifyNoInteractions(events); // nothing created, nothing announced
     }
 
     @Test
